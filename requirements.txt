@@ -1,0 +1,16 @@
+torch==2.6.0
+torchvision==0.21.0
+diffusers==0.39.0
+transformers==5.13.1
+peft==0.19.1
+accelerate==1.13.0
+safetensors==0.8.0
+numpy==2.4.4
+Pillow==12.2.0
+sentencepiece==0.2.1
+protobuf==7.36.2
+opencv-python-headless==4.13.0.92
+scipy==1.17.1
+PyYAML==6.0.3
+openai==2.32.0
+httpx==0.28.1

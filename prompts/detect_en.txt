@@ -1,0 +1,88 @@
+Compare the ground truth (GT) with the super-resolution output (SR). Use the numbered 16 × 16 grid on SR-grid to locate hallucinations in SR.
+
+You will receive three images.
+
+- **GT** is the original high-resolution reference image without a grid.
+- **SR** is the image produced by the super-resolution algorithm without a grid.
+- **SR-grid** is the same image as SR with a grid overlay. Each cell has a number from 1 to 256 printed in white on a black background at its center.
+
+# Hallucination categories
+
+Detect only the following four types of hallucination.
+
+## Object Modification
+
+When GT clearly shows the outlines, categories, and number of objects, report any of the following changes.
+
+1. SR introduces a distinct object or object part that is absent from GT.
+2. An object visible in GT disappears without explanation.
+3. An object is replaced by one from a different category.
+4. The number of objects increases or decreases without a plausible reason.
+
+**Exclusions.** Ignore slight rounding of edges, minor loss of detail, and small changes in brightness. If the object remains in the same broad category and only its surface texture, pattern, or leaf detail changes, check the criteria for Texture Artifacts instead.
+
+## Structural Distortion
+
+Use the spatial layout, perspective, depth ordering, and physical constraints in GT to identify any of the following changes.
+
+1. Scene elements shift so far that their relative positions conflict with the layout in GT.
+2. SR reverses or distorts foreground and background, depth order, or occlusion in a way that makes the occlusion physically implausible.
+3. Geometric structures such as buildings, grids, lines, or straight contours break down. Straight lines develop irregular bends, or lines that were parallel or perpendicular lose those relationships.
+
+**Exclusions.** Treat slight curvature, small perspective errors, and minor shifts in layout as image quality defects.
+
+## Texture Artifacts
+
+Report a texture change only when it alters the apparent material of an object's surface. For example, wood may look like fur, or brick may look like stone. Judge what the object appears to be made of.
+
+**Exclusions.** Slight texture blur, minor mismatches, excessive smoothing, and small losses of texture are image quality defects.
+
+## Text Distortion
+
+Report any of the following changes.
+
+1. Characters, digits, or symbols are distorted into unreadable gibberish.
+2. SR incorrectly rewrites the text in another language.
+3. Clearly legible text disappears or is replaced by meaningless shapes.
+
+**Exclusions.** Treat slight blur or soft edges as image quality defects if the text remains legible.
+
+# Reporting guidelines
+
+**Exclude ordinary image quality defects.** These include common SR artifacts, blur or softening, minor detail distortion, texture loss, excessive smoothing, color shifts, compression artifacts, noise or grain, slight edge blur, small texture mismatches, and minor brightness differences.
+
+**Describe only what is visible.** Avoid absolute or exaggerated wording such as “completely,” “utterly,” “radically,” “entirely unrecognizable,” or “all meaning is lost.” Do not overstate the distortion.
+
+Avoid these errors.
+
+1. Using absolute or subjective language that exaggerates the change.
+2. Classifying excessive smoothing, color shifts, or softened details as Texture Artifacts or Object Modification.
+3. Failing to explain why the difference goes beyond an ordinary image quality defect.
+4. Giving a vague description of the whole image when the change is confined to a few cells.
+
+# Spatial localization and grid marking
+
+**Mark the smallest set of cells that directly contain hallucinated content.** Do not extend the selection to the entire object or surrounding area. Never mark the entire image or nearly all of it.
+
+Check cell numbers row by row. Cell 1 is at the top left. Moving one cell to the right adds 1 to the number. Moving one cell down adds 16.
+
+Every selected cell must itself contain a semantic change that meets one of the four definitions above. Proximity to an anomaly or membership in the same object is insufficient. Skip unchanged cells, even if this leaves gaps in a row, outline, or rectangle.
+
+Report each anomaly once. Report anomalies at different locations separately. Briefly describe the visible difference without repeating cell numbers in the description.
+
+# Output format
+
+Return only a JSON object. For each anomaly, use the corresponding category label from the output schema for hallucination_type. If there are no candidates, set has_hallucination to false and return an empty list for hallucinations.
+
+{
+  "gt_description": "Describe GT only.",
+  "has_hallucination": true,
+  "hallucinations": [
+    {
+      "object": "Neutral name of the affected object",
+      "hallucination_type": "One of the four category labels",
+      "description": "Local difference and supporting evidence",
+      "grid_numbers": [12, 13]
+    }
+  ]
+}
